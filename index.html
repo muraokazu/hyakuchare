@@ -458,7 +458,7 @@ function answer(k){
   const fx=scaleFx(qFx(id,i),sp);S.resFx=fx;S.resB=!!S.hb[i];S.resCm=cmbMult();S.acc={e:0,h:0,b:0,p:0};
   S.ans++;S.energy-=c.fx.cost;S.hand.splice(i,1);S.hb.splice(i,1);S.hw.splice(i,1);S.hk.splice(i,1);S.disc.push(id);
   q.pick=k;
-  if(ok){S.ok++;if(sp>1)S.fast++;S.streak++;S.maxSt=Math.max(S.maxSt,S.streak);S.resSt=S.streak;if((SAVE.miss[id]||0)>0){SAVE.cured=SAVE.cured||{};SAVE.cured[id]=1;}if(S.perks.heal){const h0=S.hp;S.hp=Math.min(S.max,S.hp+S.perks.heal);S.acc.h+=S.hp-h0;}applyFx(fx);}
+  if(ok){S.ok++;if(sp>1)S.fast++;S.streak++;S.maxSt=Math.max(S.maxSt,S.streak);S.resSt=S.streak;if(!S.dbg&&(SAVE.miss[id]||0)>0){SAVE.cured=SAVE.cured||{};SAVE.cured[id]=1;}if(S.perks.heal){const h0=S.hp;S.hp=Math.min(S.max,S.hp+S.perks.heal);S.acc.h+=S.hp-h0;}applyFx(fx);}
   else{
     SAVE.miss[id]=(SAVE.miss[id]||0)+1;if(SAVE.cured)delete SAVE.cured[id];save();
     if(!S.missed.includes(id))S.missed.push(id);
@@ -670,6 +670,7 @@ function finishRun(){
   if(!S||S.recorded||(S.phase!=="win"&&S.phase!=="lose"))return;
   S.recorded=true;
   const win=S.phase==="win";
+  if(S.dbg){S.recorded=true;S.score=calcScore(win);S.newBest=false;return;} /*DEBUG*/
   const sc=calcScore(win);S.score=sc;
   S.newBest=sc.total>(SAVE.best||0);
   if(S.newBest)SAVE.best=sc.total;
@@ -713,7 +714,7 @@ function cleanName(v){return String(v||"").replace(/[\u0000-\u001f,"]/g," ").tri
 function setName(v){PNAME=cleanName(v);try{localStorage.setItem("hyakuName",PNAME);}catch(e){}}
 function csvParse(t){const rows=[];let r=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++;}else q=false;}else c+=ch;}else if(ch==='"')q=true;else if(ch===","){r.push(c);c="";}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(c);c="";rows.push(r);r=[];}else c+=ch;}if(c!==""||r.length){r.push(c);rows.push(r);}return rows;}
 function rankSend(){
-  if(!RANK_ON()||!S||!S.score||S.sent)return false;
+  if(!RANK_ON()||!S||!S.score||S.sent||S.dbg)return false;
   if(!PNAME)return false;
   S.sent=true;
   const b=new URLSearchParams();
@@ -919,7 +920,41 @@ document.addEventListener("keydown",e=>{
     else if(/^[4-5]$/.test(k)&&S.perkOpts[+k-4]){e.preventDefault();takePerk(S.perkOpts[+k-4]);}
   }
 });
-
+/* ===== DEBUG START（開発用。ここから DEBUG END までを削除） ===== */
+(function(){
+  const DBG={ans:false};
+  function runReady(){if(!S||["title","win","lose"].includes(S.phase))newRun();S.dbg=true;S.q=null;S.res=null;S.pend=null;}
+  function goBattle(n){runReady();S.b=n;S.q=null;S.res=null;S.pend=null;S.acc=null;startBattle();}
+  const ACT={
+    title:()=>{S=null;render();},
+    b0:()=>goBattle(0),b1:()=>goBattle(1),b2:()=>goBattle(2),b3:()=>goBattle(3),
+    reward:()=>{runReady();if(S.b>=EN.length-1)S.b=EN.length-2;if(!S.enemy)startBattle();S.enemy.hp=0;battleWon();},
+    win:()=>{runReady();S.b=EN.length-1;S.phase="win";S.recorded=false;render();},
+    lose:()=>{runReady();S.hp=0;S.phase="lose";S.recorded=false;render();},
+    ehp:()=>{if(S&&S.enemy){S.enemy.hp=1;render();}},
+    heal:()=>{if(S){S.hp=S.max;render();}},
+    st3:()=>{if(S){S.streak=3;render();}},
+    lv3:()=>{if(S){P.forEach(p=>{S.lv[p.no]=3;});render();}},
+    ans:()=>{DBG.ans=!DBG.ans;render();}
+  };
+  const LB=[["title","タイトル"],["b0","第1戦"],["b1","第2戦"],["b2","第3戦"],["b3","第4戦(ボス)"],["reward","報酬画面"],["win","クリア画面"],["lose","敗北画面"],["ehp","敵HP1"],["heal","HP全回復"],["st3","3連続"],["lv3","全札Lv3"],["ans","答え表示 ON/OFF"]];
+  const btn=document.createElement("button");
+  btn.textContent="🛠";btn.style.cssText="position:fixed;left:8px;bottom:8px;z-index:60;border:1px solid #888;background:rgba(255,255,255,.85);border-radius:16px;padding:2px 8px;font-size:15px;opacity:.75";
+  const pan=document.createElement("div");
+  pan.style.cssText="display:none;position:fixed;left:8px;bottom:44px;z-index:60;background:rgba(0,0,0,.88);color:#fff;border-radius:10px;padding:8px;max-width:260px;font:12px sans-serif";
+  pan.innerHTML='<div style="margin-bottom:6px;opacity:.7">開発用（最終的に削除）</div><div style="display:flex;flex-wrap:wrap;gap:5px">'+LB.map(x=>'<button data-d="'+x[0]+'" style="padding:5px 8px;border-radius:6px;border:1px solid #aaa;background:#333;color:#fff;font-size:12px">'+x[1]+'</button>').join("")+'</div>';
+  document.body.appendChild(btn);document.body.appendChild(pan);
+  btn.addEventListener("click",()=>{pan.style.display=pan.style.display==="none"?"block":"none";});
+  pan.addEventListener("click",e=>{const t=e.target.closest("[data-d]");if(!t)return;try{ACT[t.dataset.d]();}catch(err){console.log(err);}});
+  const _r=render;
+  render=function(){
+    _r();
+    if(DBG.ans&&S&&S.phase==="q"&&!S.res&&S.q){
+      document.querySelectorAll(".opts button").forEach((b,k)=>{if(S.q.opts[k]&&S.q.opts[k].ok)b.appendChild(document.createTextNode("　✓"));});
+    }
+  };
+})();
+/* ===== DEBUG END ===== */
 document.getElementById("mute").addEventListener("click",()=>{
   AUD.mute=!AUD.mute;
   try{localStorage.setItem("hyakuMute",AUD.mute?"1":"0");}catch(e){}
