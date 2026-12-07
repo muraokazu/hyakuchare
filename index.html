@@ -116,6 +116,7 @@ h1{font-size:26px;text-align:center;margin:10px 0 2px}
 .rk-r{display:flex;gap:8px;font:15px/1.9 sans-serif;border-bottom:1px solid var(--bd);padding:0 6px}
 .rk-r span:nth-child(1){width:44px}.rk-r span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk-r span:nth-child(3){font-weight:700}
 .rk-r.me{background:rgba(224,168,0,.18);font-weight:700}
+.rk-warn{font:700 13px/1.5 sans-serif;color:#c0392b;margin-top:4px}
 .rk-m{font:12px/1.6 sans-serif;color:var(--sub);text-align:center;margin:6px 0}
 .share{margin:10px 0}
 .srow{display:flex;gap:6px}
@@ -704,18 +705,35 @@ const RANK={
   E_RESULT:"entry.1061867219",  // 結果の entry.XXXX
   CSV:"https://docs.google.com/spreadsheets/d/e/2PACX-1vTVaxzFHZpatDuOtHs63gPFadLRbr1Ip22JsaHU-zho85Zu7-3lcGJsEwhvWiOildNi7aXdHvZVchHb/pub?gid=31742933&single=true&output=csv",       // スプレッドシートを「ウェブに公開」したCSVのURL
   RANGE:"91-100",
-  COL_NAME:1, COL_RANGE:2, COL_SCORE:3,  // CSVの列番号（0=タイムスタンプ）
+  COL_NAME:1, COL_RANGE:2, COL_SCORE:3, COL_HIDE:5,  // CSVの列番号（0=タイムスタンプ）
   TOP:10
 };
 const RANK_ON=()=>!!(RANK.FORM&&RANK.CSV&&RANK.E_NAME&&RANK.E_SCORE);
 const escH=x=>String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 let PNAME="";try{PNAME=localStorage.getItem("hyakuName")||"";}catch(e){}
 function cleanName(v){return String(v||"").replace(/[\u0000-\u001f,"]/g," ").trim().slice(0,12);}
-function setName(v){PNAME=cleanName(v);try{localStorage.setItem("hyakuName",PNAME);}catch(e){}}
+const NG_WORDS=["しね","死ね","ころす","殺す","ころして","殺して","じさつ","自殺","しにたい","死にたい","きえろ","消えろ","くそ","うんこ","うんち","ちんこ","ちんぽ","ちんちん","まんこ","おまんこ","おっぱい","ぱいぱい","せっくす","せいこうい","えっち","えろい","おなにー","ふぇら","ばか","馬鹿","あほ","阿呆","ぶす","ブス","でぶ","はげ","ハゲ","きもい","きしょい","うざい","きちがい","気違い","かたわ","びっこ","めくら","つんぼ","しなちく","fuck","shit","sex","porn","bitch","dick","pussy","nigger","nigga"];
+const NG_NORM=NG_WORDS.map(w=>normName(w));
+function normName(v){
+  let t=String(v||"").normalize("NFKC").toLowerCase();
+  t=t.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+  return t.replace(/[\s　・･\-_.,、。!！?？*＊~〜ー'"`]/g,"");
+}
+function nameOK(n){const t=normName(n);if(!t)return true;return !NG_NORM.some(w=>w&&t.indexOf(w)>=0);}
+const NAME_NG_MSG="この名前は使えません。別の名前にしてください";
+if(!nameOK(PNAME))PNAME="";
+function setName(v){
+  const c=cleanName(v);
+  const ok=nameOK(c);
+  PNAME=ok?c:"";
+  try{localStorage.setItem("hyakuName",PNAME);}catch(e){}
+  const w=document.getElementById("rkwarn");if(w)w.textContent=ok?"":NAME_NG_MSG;
+  return ok;
+}
 function csvParse(t){const rows=[];let r=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++;}else q=false;}else c+=ch;}else if(ch==='"')q=true;else if(ch===","){r.push(c);c="";}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(c);c="";rows.push(r);r=[];}else c+=ch;}if(c!==""||r.length){r.push(c);rows.push(r);}return rows;}
 function rankSend(){
   if(!RANK_ON()||!S||!S.score||S.sent)return false;
-  if(!PNAME)return false;
+  if(!PNAME||!nameOK(PNAME))return false;
   S.sent=true;
   const b=new URLSearchParams();
   b.append(RANK.E_NAME,PNAME);
@@ -735,8 +753,9 @@ async function rankLoad(){
     const best={};
     rows.forEach(r=>{
       if(RANK.COL_RANGE!=null&&RANK.RANGE&&(r[RANK.COL_RANGE]||"").trim()!==RANK.RANGE)return;
+      if(RANK.COL_HIDE!=null&&(r[RANK.COL_HIDE]||"").trim()!=="")return;
       const n=cleanName(r[RANK.COL_NAME]),sc=parseInt(r[RANK.COL_SCORE],10);
-      if(!n||isNaN(sc))return;
+      if(!n||isNaN(sc)||!nameOK(n))return;
       if(!(n in best)||sc>best[n])best[n]=sc;
     });
     const list=Object.keys(best).map(n=>[n,best[n]]).sort((a,b)=>b[1]-a[1]);
@@ -754,14 +773,14 @@ async function rankLoad(){
 }
 function rankNameHTML(){
   if(!RANK_ON())return "";
-  return '<div class="rk-name"><label for="pname">ランキング用の名前（ニックネームや出席番号）</label><input id="pname" type="text" maxlength="12" autocomplete="off" value="'+escH(PNAME)+'" placeholder="例：3年5組12番"></div>';
+  return '<div class="rk-name"><label for="pname">ランキング用の名前（ニックネームや出席番号）</label><input id="pname" type="text" maxlength="12" autocomplete="off" value="'+escH(PNAME)+'" placeholder="例：3年5組12番"><div id="rkwarn" class="rk-warn"></div></div>';
 }
 function rankEndHTML(){
   if(!RANK_ON())return "";
   const sent=S&&S.sent;
   return '<div class="rk">'+
     (sent?'<div class="rk-m">📨 '+escH(PNAME)+' さんのスコアを送信しました</div>':
-      '<div class="rk-name"><label for="pname">ランキングに登録する名前</label><input id="pname" type="text" maxlength="12" autocomplete="off" value="'+escH(PNAME)+'" placeholder="例：3年5組12番"></div><button class="btn" data-a="rsend">ランキングに登録</button>')+
+      '<div class="rk-name"><label for="pname">ランキングに登録する名前</label><input id="pname" type="text" maxlength="12" autocomplete="off" value="'+escH(PNAME)+'" placeholder="例：3年5組12番"><div id="rkwarn" class="rk-warn"></div></div><button class="btn" data-a="rsend">ランキングに登録</button>')+
     '<div id="rkmsg" class="rk-m"></div><button class="btn sub" data-a="rank">ランキングを見る</button><div id="rankbox"></div></div>';
 }
 function rankTitleHTML(){
@@ -899,7 +918,7 @@ $("#app").addEventListener("click",e=>{
   else if(a==="perk")takePerk(v);
   else if(a==="share"||a==="line"||a==="copy")doShare(a);
   else if(a==="rank")rankLoad();
-  else if(a==="rsend"){const i=document.getElementById("pname");if(i)setName(i.value);if(!PNAME){const m=document.getElementById("rkmsg");if(m)m.textContent="名前を入力してください";return;}if(rankSend()){render();setTimeout(rankLoad,3500);}}
+  else if(a==="rsend"){const i=document.getElementById("pname");if(i)setName(i.value);if(!PNAME){const m=document.getElementById("rkmsg");if(m)m.textContent=(i&&i.value.trim())?NAME_NG_MSG:"名前を入力してください";return;}if(rankSend()){render();setTimeout(rankLoad,3500);}}
 });
 $("#app").addEventListener("input",e=>{if(e.target&&e.target.id==="pname")setName(e.target.value);});
 document.addEventListener("keydown",e=>{
