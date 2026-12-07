@@ -640,7 +640,7 @@ function titleHTML(){
   return '<h1>百チャレバトル⚔️</h1><p class="sub1">ブレイブ・ザ・百人一首　91〜100番</p>'+
   '<div class="rules"><div class="rh">百人一首の札の力で、迫りくる敵を倒せ！</div><div>⚡ <i>札を出すと歌の問題！</i><i>正解で技が炸裂、</i><i>不正解は自爆！</i></div><div>⏱ <i>10秒以内に答えると</i><i>効果アップ！</i></div><div>🔋 <i>各ターン3エネルギーまで使えるぞ。</i><i>札のコストに注意しろ！</i></div><div>🔥 <i>連続正解や、</i><i>使わず温存した札（1.2倍）で、</i><i>どんどん強く！</i></div><div>🆙 勝つたびに札を強化、特典もゲット！</div><div>🏆 最終スコアをシェアして競おう！</div><div>全4戦、ラスボスまで駆け抜けろ！</div></div>'+
   '<div class="sans" style="font-size:12px;color:var(--sub)">クリア '+(SAVE.clears||0)+'回</div>'+achHTML()+weakHTML()+
-  recHTML()+rankTitleHTML()+'<button class="btn" data-a="start">はじめる</button>'+
+  recHTML()+rankTitleHTML()+'<button class="btn" data-a="start"'+(RANK_ON()&&!PNAME?' style="opacity:.5"':'')+'>はじめる</button>'+
   '<div class="hint">キー操作：1〜9で札、1〜4で解答、E で終了、Enter／スペースで次へ（報酬は1〜5）</div>';
 }
 function missListHTML(){
@@ -773,7 +773,7 @@ async function rankLoad(){
 }
 function rankNameHTML(){
   if(!RANK_ON())return "";
-  return '<div class="rk-name"><label for="pname">ランキング用の名前（ニックネームや出席番号）</label><input id="pname" type="text" maxlength="12" autocomplete="off" value="'+escH(PNAME)+'" placeholder="例：3年5組12番"><div id="rkwarn" class="rk-warn"></div></div>';
+  return '<div class="rk-name"><label for="pname">ランキング用の名前（必須）ニックネームや出席番号</label><input id="pname" type="text" maxlength="12" autocomplete="off" value="'+escH(PNAME)+'" placeholder="例：3年5組12番"><div id="rkwarn" class="rk-warn"></div></div>';
 }
 function rankEndHTML(){
   if(!RANK_ON())return "";
@@ -904,7 +904,15 @@ $("#app").addEventListener("click",e=>{
   const t=e.target.closest("[data-a]");if(!t)return;
   const a=t.dataset.a,v=t.dataset.v;
   if(a==="gim"||a==="gimok"||a==="start"||a==="title"||a==="take"||a==="skip"||a==="perk")sfx("click");
-  if(a==="start")newRun();
+  if(a==="start"){
+    if((!S||S.phase==="title")&&RANK_ON()&&!PNAME){
+      const w=document.getElementById("rkwarn"),i=document.getElementById("pname");
+      if(w)w.textContent=(i&&i.value.trim())?NAME_NG_MSG:"ランキング用の名前を入力してください";
+      if(i)i.focus();
+      return;
+    }
+    newRun();
+  }
   else if(a==="title"){S=null;render();}
   else if(a==="tl"){TL_OPEN=!TL_OPEN;render();}
   else if(a==="gimok"){S.gimShow=false;render();}
@@ -920,7 +928,7 @@ $("#app").addEventListener("click",e=>{
   else if(a==="rank")rankLoad();
   else if(a==="rsend"){const i=document.getElementById("pname");if(i)setName(i.value);if(!PNAME){const m=document.getElementById("rkmsg");if(m)m.textContent=(i&&i.value.trim())?NAME_NG_MSG:"名前を入力してください";return;}if(rankSend()){render();setTimeout(rankLoad,3500);}}
 });
-$("#app").addEventListener("input",e=>{if(e.target&&e.target.id==="pname")setName(e.target.value);});
+$("#app").addEventListener("input",e=>{if(e.target&&e.target.id==="pname"){setName(e.target.value);const b=document.querySelector('[data-a="start"]');if(b&&(!S||S.phase==="title"))b.style.opacity=PNAME?"":".5";}});
 document.addEventListener("keydown",e=>{
   if(!S||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key;
