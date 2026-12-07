@@ -670,7 +670,7 @@ function finishRun(){
   if(!S||S.recorded||(S.phase!=="win"&&S.phase!=="lose"))return;
   S.recorded=true;
   const win=S.phase==="win";
-  if(S.dbg){S.recorded=true;S.score=calcScore(win);S.newBest=false;return;} /*DEBUG*/
+  if(S.dbg){S.recorded=true;S.score=calcScore(win);S.newBest=false;if(rankSend())setTimeout(rankLoad,3500);return;} /*DEBUG*/
   const sc=calcScore(win);S.score=sc;
   S.newBest=sc.total>(SAVE.best||0);
   if(S.newBest)SAVE.best=sc.total;
@@ -714,7 +714,7 @@ function cleanName(v){return String(v||"").replace(/[\u0000-\u001f,"]/g," ").tri
 function setName(v){PNAME=cleanName(v);try{localStorage.setItem("hyakuName",PNAME);}catch(e){}}
 function csvParse(t){const rows=[];let r=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++;}else q=false;}else c+=ch;}else if(ch==='"')q=true;else if(ch===","){r.push(c);c="";}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(c);c="";rows.push(r);r=[];}else c+=ch;}if(c!==""||r.length){r.push(c);rows.push(r);}return rows;}
 function rankSend(){
-  if(!RANK_ON()||!S||!S.score||S.sent||S.dbg)return false;
+  if(!RANK_ON()||!S||!S.score||S.sent)return false;
   if(!PNAME)return false;
   S.sent=true;
   const b=new URLSearchParams();
