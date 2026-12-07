@@ -117,7 +117,6 @@ h1{font-size:26px;text-align:center;margin:10px 0 2px}
 .rk-r span:nth-child(1){width:44px}.rk-r span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk-r span:nth-child(3){font-weight:700}
 .rk-r.me{background:rgba(224,168,0,.18);font-weight:700}
 .rk-name label.rk-lab{font:800 18px/1.5 sans-serif;color:var(--text);margin-bottom:6px}
-.rk-req{color:#c0392b}
 .rk-sub{font:400 13px sans-serif;color:var(--sub)}
 .rk-name input{border-width:2px}
 .rk-warn{font:700 13px/1.5 sans-serif;color:#c0392b;margin-top:4px}
@@ -777,7 +776,7 @@ async function rankLoad(){
 }
 function rankNameHTML(){
   if(!RANK_ON())return "";
-  return '<div class="rk-name"><label class="rk-lab" for="pname">名前<span class="rk-req">（必須）</span> <span class="rk-sub">出席番号やニックネーム</span></label><input id="pname" type="text" maxlength="16" autocomplete="off" value="'+escH(PNAME)+'" placeholder="例：3-7-15 らっこ🦦"><div id="rkwarn" class="rk-warn"></div></div>';
+  return '<div class="rk-name"><label class="rk-lab" for="pname">名前（必須） <span class="rk-sub">出席番号やニックネーム</span></label><input id="pname" type="text" maxlength="16" autocomplete="off" value="'+escH(PNAME)+'" placeholder="例：3-7-15 らっこ🦦"><div id="rkwarn" class="rk-warn"></div></div>';
 }
 function rankEndHTML(){
   if(!RANK_ON())return "";
