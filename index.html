@@ -714,7 +714,7 @@ const RANK={
 const RANK_ON=()=>!!(RANK.FORM&&RANK.CSV&&RANK.E_NAME&&RANK.E_SCORE);
 const escH=x=>String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 let PNAME="";try{PNAME=localStorage.getItem("hyakuName")||"";}catch(e){}
-function cleanName(v){return Array.from(String(v||"").replace(/[\u0000-\u001f,"]/g," ").trim()).slice(0,16).join("");}
+function cleanName(v){return Array.from(String(v||"").replace(/[\u0000-\u001f,"]/g," ").trim()).slice(0,20).join("");}
 const NG_WORDS=["しね","死ね","ころす","殺す","ころして","殺して","じさつ","自殺","しにたい","死にたい","きえろ","消えろ","くそ","うんこ","うんち","ちんこ","ちんぽ","ちんちん","まんこ","おまんこ","おっぱい","ぱいぱい","せっくす","せいこうい","えっち","えろい","おなにー","ふぇら","ばか","馬鹿","あほ","阿呆","ぶす","ブス","でぶ","はげ","ハゲ","きもい","きしょい","うざい","きちがい","気違い","かたわ","びっこ","めくら","つんぼ","しなちく","fuck","shit","sex","porn","bitch","dick","pussy","nigger","nigga"];
 const NG_NORM=NG_WORDS.map(w=>normName(w));
 function normName(v){
@@ -776,14 +776,14 @@ async function rankLoad(){
 }
 function rankNameHTML(){
   if(!RANK_ON())return "";
-  return '<div class="rk-name"><label class="rk-lab" for="pname">名前（必須） <span class="rk-sub">出席番号やニックネーム</span></label><input id="pname" type="text" maxlength="16" autocomplete="off" value="'+escH(PNAME)+'" placeholder="例：3-7-15 らっこ🦦"><div id="rkwarn" class="rk-warn"></div></div>';
+  return '<div class="rk-name"><label class="rk-lab" for="pname">名前（必須） <span class="rk-sub">出席番号やニックネーム</span></label><input id="pname" type="text" maxlength="20" autocomplete="off" value="'+escH(PNAME)+'" placeholder="例：3-7-15 らっこ🦦"><div id="rkwarn" class="rk-warn"></div></div>';
 }
 function rankEndHTML(){
   if(!RANK_ON())return "";
   const sent=S&&S.sent;
   return '<div class="rk">'+
     (sent?'<div class="rk-m">📨 '+escH(PNAME)+' さんのスコアを送信しました</div>':
-      '<div class="rk-name"><label for="pname">ランキングに登録する名前</label><input id="pname" type="text" maxlength="16" autocomplete="off" value="'+escH(PNAME)+'" placeholder="例：3-7-15 らっこ🦦"><div id="rkwarn" class="rk-warn"></div></div><button class="btn" data-a="rsend">ランキングに登録</button>')+
+      '<div class="rk-name"><label for="pname">ランキングに登録する名前</label><input id="pname" type="text" maxlength="20" autocomplete="off" value="'+escH(PNAME)+'" placeholder="例：3-7-15 らっこ🦦"><div id="rkwarn" class="rk-warn"></div></div><button class="btn" data-a="rsend">ランキングに登録</button>')+
     '<div id="rkmsg" class="rk-m"></div><button class="btn sub" data-a="rank">ランキングを見る</button><div id="rankbox"></div></div>';
 }
 function rankTitleHTML(){
