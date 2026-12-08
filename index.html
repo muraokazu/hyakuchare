@@ -657,13 +657,13 @@ function nextTier(p){const up=TIERS.filter(t=>t[0]>p);return up.length?up[up.len
 function nextTierHTML(p,label){
   const n=nextTier(p);
   if(!n)return '<div class="tnext">🏅 最高の称号に到達！</div>';
-  return '<div class="tnext">次の称号「<b>'+n[1]+'</b>」まで あと <b>'+(n[0]-p)+'点</b>（'+n[0]+'点で獲得）</div>';
+  return '<div class="tnext">次の称号「<b>？？？</b>」まで あと <b>'+(n[0]-p)+'点</b>（'+n[0]+'点で獲得）</div>';
 }
 function tierListHTML(p){
   const cur=tierOf(p);
-  return '<div class="ach"><b>称号ランク（スコアで決まる）</b>'+TIERS.slice().reverse().map(t=>{
+  return '<div class="ach"><b>称号一覧</b>'+TIERS.slice().reverse().map(t=>{
     const reached=p>=t[0];
-    return '<div>'+(reached?'✅ ':'⬜ ')+'<b>'+t[1]+'</b>　'+t[0]+'点〜'+(t[1]===cur?'　◀ いまここ（自己ベスト）':'')+'</div>';
+    return '<div>'+(reached?'✅ <b>'+t[1]+'</b>':'⬜ <b>？？？</b>')+'　'+t[0]+'点〜'+(t[1]===cur?'　◀ 自己ベスト🎉':'')+'</div>';
   }).join("")+'</div>';
 }
 const ACH=[{id:"fox",n:"狐狩りの勇者",c:"九尾の化け狐を初めて倒す"},{id:"perf",n:"和歌の申し子",c:"全問正解でクリアする"},{id:"chain",n:"連撃の歌人",c:"10問以上連続で正解する"},{id:"cure",n:"苦手殺し",c:"間違えた歌が3首以上あり、すべて正解し直す"},{id:"c3",n:"歌合の常連",c:"3回クリアする"},{id:"c10",n:"大阪狭山市の救世主",c:"10回クリアする"}];
@@ -672,7 +672,7 @@ function achHTML(){
   const have=SAVE.ach||{};const n=ACH.filter(a=>have[a.id]).length;
   return '<div class="tier">🎖 称号　<b>'+tierOf(SAVE.best||0)+'</b></div>'+nextTierHTML(SAVE.best||0)+
   '<div style="text-align:center"><button class="btn sub" data-a="tl" style="width:auto;padding:6px 16px;font-size:13px">称号の一覧と条件（特別称号 '+n+'／'+ACH.length+'）'+(TL_OPEN?' ▲':' ▼')+'</button></div>'+
-  (TL_OPEN?tierListHTML(SAVE.best||0)+'<div class="ach">'+ACH.map(a=>have[a.id]?'<div>🔓 <b>'+a.n+'</b><br><small>'+a.c+'</small></div>':'<div>🔒 ？？？<br><small>'+a.c+'</small></div>').join("")+'</div>':"");
+  (TL_OPEN?tierListHTML(SAVE.best||0)+'<div class="ach"><b>特別称号</b>'+ACH.map(a=>have[a.id]?'<div>🔓 <b>'+a.n+'</b><br><small>'+a.c+'</small></div>':'<div>🔒 ？？？<br><small>'+a.c+'</small></div>').join("")+'</div>':"");
 }
 function tierResHTML(){
   if(!S.score)return "";
