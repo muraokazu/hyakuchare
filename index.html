@@ -965,7 +965,9 @@ document.addEventListener("keydown",e=>{
   }
 });
 /* ===== DEBUG START（開発用。ここから DEBUG END までを削除） ===== */
+/* 通常は🛠ボタンを出さない。URLの末尾に ?dbg=hyaku2026 を付けて開くと現れる（先生用）。 */
 (function(){
+  if(!/[?&#]dbg=hyaku2026(&|$)/.test(location.search+location.hash))return;
   const DBG={ans:false};
   function runReady(){if(!S||["title","win","lose"].includes(S.phase))newRun();S.dbg=true;S.q=null;S.res=null;S.pend=null;}
   function goBattle(n){runReady();S.b=n;S.q=null;S.res=null;S.pend=null;S.acc=null;startBattle();}
